@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Anemic Punch Game</title>
+  <style>
+    body {
+      background: #111;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #word {
+      font-size: 5em;
+      font-weight: bold;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      user-select: none;
+    }
+
+    .crack1 { text-shadow: 2px 2px #ff0000; }
+    .crack2 { text-shadow: 2px 2px #ff0000, -2px -2px #ff0000; }
+    .crack3 { text-shadow: 2px 2px #ff0000, -2px -2px #ff0000, 2px -2px #ff0000; }
+    .crack4 { text-shadow: 2px 2px #ff0000, -2px -2px #ff0000, 2px -2px #ff0000, -2px 2px #ff0000; }
+    .shattered {
+      opacity: 0;
+      transform: scale(0) rotate(720deg);
+    }
+
+    button {
+      margin-top: 30px;
+      padding: 15px 30px;
+      font-size: 1.5em;
+      border: none;
+      border-radius: 10px;
+      background: crimson;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: darkred;
+    }
+
+    #popup {
+      display: none;
+      font-size: 1.5em;
+      margin-top: 30px;
+      max-width: 500px;
+      line-height: 1.8;
+      animation: fadeIn 1.5s forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="word">ANEMIC</div>
+  <button id="punchBtn">Punch</button>
+  <div id="popup"></div>
+
+  <!-- Confetti library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+  
+  <script>
+    const word = document.getElementById("word");
+    const button = document.getElementById("punchBtn");
+    const popup = document.getElementById("popup");
+
+    let clicks = 0;
+    const messages = [
+      "congrats baby, you'll beat it sooner",
+      "you can do this",
+      "you got this",
+      "you're strong",
+      "im always proud of you",
+      "im always here for you",
+      "im rooting for you"
+    ];
+
+    button.addEventListener("click", () => {
+      clicks++;
+
+      // Add crack effect
+      if (clicks <= 4) {
+        word.classList.add(`crack${clicks}`);
+        word.style.transform = "scale(1.1)";
+        setTimeout(() => word.style.transform = "scale(1)", 200);
+      }
+
+      // Shatter on 5th click
+      if (clicks === 5) {
+        word.classList.add("shattered");
+        button.disabled = true;
+
+        // Show messages after short delay
+        setTimeout(() => {
+          popup.innerHTML = messages.map(m => `<div>${m}</div>`).join("");
+          popup.style.display = "block";
+
+          // Confetti effect
+          for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+              confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+              });
+            }, i * 500);
+          }
+        }, 1000);
+      }
+    });
+  </script>
+</body>
+</html>
